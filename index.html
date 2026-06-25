@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Academy | Futuristic Education</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #030305;
+            --primary: #00f0ff;
+            --secondary: #7000ff;
+            --accent: #ff0055;
+            --text-main: #ffffff;
+            --text-muted: #8b8b99;
+            --glass-bg: rgba(255, 255, 255, 0.02);
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: screen;
+        }
+        .cursor-dot {
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+        
+        a:hover ~ .cursor, button:hover ~ .cursor {
+            width: 50px;
+            height: 50px;
+            background-color: rgba(0, 240, 255, 0.1);
+        }
+
+        h1, h2, h3, .brand {
+            font-family: 'Syncopate', sans-serif;
+            text-transform: uppercase;
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 5s ease infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(3, 3, 5, 0.6);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+        .brand { font-size: 1.5rem; font-weight: 700; letter-spacing: 2px; display: flex; align-items: center; gap: 10px; }
+        .brand-icon {
+            width: 30px; height: 30px;
+            background: conic-gradient(from 180deg at 50% 50%, var(--primary) 0deg, var(--secondary) 180deg, var(--primary) 360deg);
+            border-radius: 50%;
+            animation: spin 4s linear infinite;
+        }
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a { color: var(--text-main); text-decoration: none; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; transition: color 0.3s; position: relative; }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 1px; background: var(--primary); transition: width 0.3s ease;
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a:hover::after { width: 100%; }
+        
+        .cta-btn {
+            background: transparent;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: var(--primary);
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,240,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .cta-btn:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+            background: rgba(0, 240, 255, 0.05);
+        }
+        .cta-btn:hover::before { left: 100%; }
+
+        /* Hero */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+            perspective: 1000px;
+        }
+        .hero h1 {
+            font-size: 5vw;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateZ(-100px) translateY(50px);
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(30px);
+            font-weight: 300;
+            line-height: 1.6;
+        }
+        .hero-buttons { opacity: 0; transform: translateY(30px); display: flex; gap: 20px; }
+        
+        .btn-solid {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 18px 40px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 1;
+        }
+        .btn-solid::after {
+            content: ''; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+            z-index: -1; border-radius: 32px; background-size: 400%; animation: gradient-shift 10s linear infinite;
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .btn-solid:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 15px 30px rgba(112, 0, 255, 0.4); }
+        .btn-solid:hover::after { opacity: 1; }
+
+        /* Stats */
+        .stats-section {
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(90deg, rgba(0,240,255,0.02), rgba(112,0,255,0.02));
+            border-top: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 80px 0;
+            margin: 0;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+        .stat-item { text-align: center; width: 33%; position: relative; }
+        .stat-item:not(:last-child)::after {
+            content: ''; position: absolute; right: 0; top: 20%; height: 60%; width: 1px; background: var(--glass-border);
+        }
+        .stat-number {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            color: transparent;
+            -webkit-text-stroke: 1px var(--primary);
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+        .stat-number::before {
+            content: attr(data-val); position: absolute; left: 0; top: 0; color: var(--primary); width: 0; overflow: hidden; white-space: nowrap; transition: width 2s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .stat-number.active::before { width: 100%; text-shadow: 0 0 20px rgba(0,240,255,0.5); }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); letter-spacing: 3px; text-transform: uppercase; }
+
+        /* Curriculum */
+        .section { padding: 150px 10%; position: relative; }
+        .section-header { text-align: center; margin-bottom: 100px; }
+        .section-header h2 { font-size: 3.5rem; margin-bottom: 20px; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; }
+        
+        .card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 50px 40px;
+            backdrop-filter: blur(20px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(50px);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .card-glow {
+            position: absolute; width: 150px; height: 150px; background: var(--primary); border-radius: 50%; filter: blur(80px); opacity: 0; transition: opacity 0.5s ease; pointer-events: none;
+            top: -50px; right: -50px;
+        }
+        .card:hover {
+            transform: translateY(-15px);
+            border-color: rgba(0, 240, 255, 0.2);
+            background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+        }
+        .card:hover .card-glow { opacity: 0.3; }
+        
+        .card-icon {
+            font-size: 2.5rem; margin-bottom: 30px;
+            background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; border: 1px solid var(--glass-border);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        .card h3 { font-size: 1.3rem; margin-bottom: 20px; letter-spacing: 1px; }
+        .card p { color: var(--text-muted); line-height: 1.7; font-size: 0.95rem; }
+
+        /* Interactive Core */
+        .interactive-stage {
+            height: 70vh; width: 100%; border-radius: 30px; border: 1px solid var(--glass-border);
+            position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center;
+            background: radial-gradient(circle at center, rgba(112,0,255,0.05) 0%, #030305 70%);
+            perspective: 1000px;
+        }
+        
+        .core-container {
+            position: relative;
+            transform-style: preserve-3d;
+            animation: float-core 8s ease-in-out infinite;
+        }
+
+        .core {
+            width: 120px; height: 120px; background: radial-gradient(circle, #fff, var(--primary), var(--secondary));
+            border-radius: 50%; box-shadow: 0 0 80px var(--primary), inset 0 0 30px #fff;
+            animation: pulse-core 2s infinite alternate;
+            position: relative; z-index: 10;
+        }
+
+        .ring {
+            position: absolute; top: 50%; left: 50%; border: 1px solid rgba(255,255,255,0.1); border-radius: 50%;
+            transform-style: preserve-3d;
+        }
+        .ring-1 { width: 300px; height: 300px; margin: -150px 0 0 -150px; animation: spin3D-1 10s linear infinite; border-color: rgba(0,240,255,0.3); border-width: 2px;}
+        .ring-2 { width: 500px; height: 500px; margin: -250px 0 0 -250px; animation: spin3D-2 15s linear infinite; border-color: rgba(112,0,255,0.3); border-style: dashed; }
+        .ring-3 { width: 700px; height: 700px; margin: -350px 0 0 -350px; animation: spin3D-3 20s linear infinite; border-color: rgba(255,0,85,0.2); border-width: 1px; }
+
+        .data-particle {
+            position: absolute; width: 6px; height: 6px; background: #fff; border-radius: 50%;
+            box-shadow: 0 0 10px #fff; top: 0; left: 50%; margin-left: -3px; margin-top: -3px;
+        }
+
+        @keyframes pulse-core { 0% { transform: scale(0.95); filter: brightness(1); } 100% { transform: scale(1.05); filter: brightness(1.3); } }
+        @keyframes float-core { 0%, 100% { transform: translateY(0) rotateX(20deg); } 50% { transform: translateY(-30px) rotateX(10deg); } }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes spin3D-1 { 0% { transform: rotateX(70deg) rotateY(0deg) rotateZ(0deg); } 100% { transform: rotateX(70deg) rotateY(360deg) rotateZ(360deg); } }
+        @keyframes spin3D-2 { 0% { transform: rotateX(40deg) rotateY(45deg) rotateZ(0deg); } 100% { transform: rotateX(40deg) rotateY(45deg) rotateZ(-360deg); } }
+        @keyframes spin3D-3 { 0% { transform: rotateX(80deg) rotateY(-20deg) rotateZ(0deg); } 100% { transform: rotateX(80deg) rotateY(-20deg) rotateZ(360deg); } }
+
+        footer {
+            padding: 80px 50px 40px; text-align: center; border-top: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.01);
+        }
+        .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; margin-bottom: 60px; text-align: left; }
+        .footer-col h4 { font-family: 'Inter', sans-serif; font-size: 1rem; color: var(--text-main); margin-bottom: 20px; }
+        .footer-col a { display: block; color: var(--text-muted); text-decoration: none; margin-bottom: 10px; font-size: 0.9rem; transition: color 0.3s; }
+        .footer-col a:hover { color: var(--primary); }
+        .copyright { color: var(--text-muted); font-size: 0.8rem; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); }
+
+        /* Responsive */
+        @media (max-width: 1024px) { .footer-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .nav-links { display: none; }
+            .stats-section { flex-direction: column; gap: 50px; padding: 60px 0; }
+            .stat-item { width: 100%; }
+            .stat-item:not(:last-child)::after { display: none; }
+            .ring-3 { display: none; }
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            nav { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor"></div>
+    <div class="cursor-dot"></div>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <nav id="navbar">
+        <div class="brand">
+            <div class="brand-icon"></div>
+            AI<span class="gradient-text">Academy</span>
+        </div>
+        <div class="nav-links">
+            <a href="#curriculum">Curriculum</a>
+            <a href="#research">Research</a>
+            <a href="#faculty">Faculty</a>
+            <a href="#admissions">Admissions</a>
+        </div>
+        <button class="cta-btn">Initialize</button>
+    </nav>
+
+    <section class="hero">
+        <h1 class="gsap-hero">Shape the <br><span class="gradient-text">Future of Intelligence</span></h1>
+        <p class="gsap-hero">Join the elite network of engineers, researchers, and visionaries building the next generation of artificial intelligence models and autonomous systems.</p>
+        <div class="hero-buttons gsap-hero">
+            <button class="btn-solid">Begin Training</button>
+            <button class="cta-btn">View Syllabus</button>
+        </div>
+    </section>
+
+    <div class="stats-section" id="stats">
+        <div class="stat-item">
+            <div class="stat-number" data-val="142" data-suffix="M+">0</div>
+            <div class="stat-label">Parameters Trained</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-val="99" data-suffix=".9%">0</div>
+            <div class="stat-label">Model Accuracy</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" data-val="500" data-suffix="K">0</div>
+            <div class="stat-label">Global Researchers</div>
+        </div>
+    </div>
+
+    <section class="section" id="curriculum">
+        <div class="section-header">
+            <h2 class="gsap-title">Master the <span class="gradient-text">Machine</span></h2>
+            <p style="color: var(--text-muted); font-size: 1.2rem;">A cutting-edge curriculum designed by leading AI pioneers.</p>
+        </div>
+        <div class="grid">
+            <div class="card gsap-card">
+                <div class="card-glow"></div>
+                <div class="card-icon">🧠</div>
+                <h3>Deep Learning Foundations</h3>
+                <p>Architect, train, and optimize complex neural networks. Dive deep into backpropagation, attention mechanisms, and multi-modal transformer models.</p>
+            </div>
+            <div class="card gsap-card">
+                <div class="card-glow"></div>
+                <div class="card-icon">🤖</div>
+                <h3>Autonomous Robotics</h3>
+                <p>Bridge the gap between code and physical reality. Learn reinforcement learning, spatial computing, and computer vision for autonomous drone systems.</p>
+            </div>
+            <div class="card gsap-card">
+                <div class="card-glow"></div>
+                <div class="card-icon">⚡</div>
+                <h3>Quantum AI</h3>
+                <p>Explore the intersection of quantum computing and machine learning. Develop algorithms optimized for next-generation QPU hardware architectures.</p>
+            </div>
+            <div class="card gsap-card">
+                <div class="card-glow"></div>
+                <div class="card-icon">👁️</div>
+                <h3>Generative Synthesis</h3>
+                <p>Master advanced GANs, diffusion models, and Large Language Models. Create systems that can generate photorealistic art, functional code, and complex logical text.</p>
+            </div>
+            <div class="card gsap-card">
+                <div class="card-glow"></div>
+                <div class="card-icon">🛡️</div>
+                <h3>AI Alignment & Ethics</h3>
+                <p>Develop safe AI systems. Study interpretability, bias mitigation, value learning, and the philosophical frameworks necessary for AGI safety.</p>
+            </div>
+            <div class="card gsap-card">
+                <div class="card-glow"></div>
+                <div class="card-icon">🔗</div>
+                <h3>Neuromorphic Engineering</h3>
+                <p>Design brain-inspired computing architectures. Learn spiking neural networks and how to deploy ultra-low power AI on edge devices.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <h2 class="gsap-title">The <span class="gradient-text">Core</span> Interface</h2>
+            <p style="color: var(--text-muted); font-size: 1.2rem;">Experience real-time interaction with our proprietary hyper-compute cluster.</p>
+        </div>
+        <div class="interactive-stage gsap-stage">
+            <div class="core-container">
+                <div class="ring ring-1"><div class="data-particle"></div></div>
+                <div class="ring ring-2"><div class="data-particle" style="animation-delay: -5s"></div></div>
+                <div class="ring ring-3"><div class="data-particle" style="animation-delay: -10s"></div></div>
+                <div class="core"></div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col" style="grid-column: span 1;">
+                <div class="brand" style="margin-bottom: 20px; font-size: 1.2rem;">
+                    <div class="brand-icon" style="width: 20px; height: 20px;"></div>
+                    AI<span class="gradient-text">Academy</span>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">Empowering the next generation of human intellect to build, scale, and align artificial general intelligence.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Programs</h4>
+                <a href="#">Undergraduate</a>
+                <a href="#">Postgraduate</a>
+                <a href="#">Executive Briefings</a>
+                <a href="#">Online Bootcamps</a>
+            </div>
+            <div class="footer-col">
+                <h4>Research</h4>
+                <a href="#">Publications</a>
+                <a href="#">Labs & Compute</a>
+                <a href="#">Open Source Models</a>
+                <a href="#">Grants</a>
+            </div>
+            <div class="footer-col">
+                <h4>Connect</h4>
+                <a href="#">Campus Tour</a>
+                <a href="#">Careers</a>
+                <a href="#">Press Kit</a>
+                <a href="#">Contact Support</a>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2026 AI Academy. All systems operational. Neural network latency: 12ms.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Custom Cursor Logic
+        const cursor = document.querySelector('.cursor');
+        const cursorDot = document.querySelector('.cursor-dot');
+        
+        window.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+            
+            // Delay for outer circle
+            setTimeout(() => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            }, 50);
+        });
+
+        // Dynamic Neural Network Canvas Background
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        let particles = [];
+        const properties = {
+            bgColor: 'transparent',
+            particleColor: 'rgba(0, 240, 255, 0.4)',
+            particleRadius: 1.5,
+            particleCount: Math.floor((width * height) / 15000), // Responsive count
+            particleMaxVelocity: 0.3,
+            lineLength: 120,
+        };
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            properties.particleCount = Math.floor((width * height) / 15000);
+            particles = [];
+            initParticles();
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.velocityX = Math.random() * (properties.particleMaxVelocity * 2) - properties.particleMaxVelocity;
+                this.velocityY = Math.random() * (properties.particleMaxVelocity * 2) - properties.particleMaxVelocity;
+            }
+            position() {
+                this.x + this.velocityX > width && this.velocityX > 0 || this.x + this.velocityX < 0 && this.velocityX < 0 ? this.velocityX *= -1 : this.velocityX;
+                this.y + this.velocityY > height && this.velocityY > 0 || this.y + this.velocityY < 0 && this.velocityY < 0 ? this.velocityY *= -1 : this.velocityY;
+                this.x += this.velocityX;
+                this.y += this.velocityY;
+            }
+            reDraw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, properties.particleRadius, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.fillStyle = properties.particleColor;
+                ctx.fill();
+            }
+        }
+
+        function reDrawBackground() {
+            ctx.clearRect(0, 0, width, height);
+        }
+
+        let mouse = { x: null, y: null };
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+        window.addEventListener('mouseout', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        function drawLines() {
+            let x1, y1, x2, y2, length, opacity;
+            for (let i in particles) {
+                for (let j in particles) {
+                    x1 = particles[i].x;
+                    y1 = particles[i].y;
+                    x2 = particles[j].x;
+                    y2 = particles[j].y;
+                    length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                    if (length < properties.lineLength) {
+                        opacity = 1 - length / properties.lineLength;
+                        ctx.lineWidth = '0.5';
+                        ctx.strokeStyle = `rgba(112, 0, 255, ${opacity * 0.5})`;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.closePath();
+                        ctx.stroke();
+                    }
+                }
+                
+                // Connect to mouse
+                if (mouse.x && mouse.y) {
+                    let distMouse = Math.sqrt(Math.pow(particles[i].x - mouse.x, 2) + Math.pow(particles[i].y - mouse.y, 2));
+                    if (distMouse < 150) {
+                        opacity = 1 - distMouse / 150;
+                        ctx.lineWidth = '1';
+                        ctx.strokeStyle = `rgba(0, 240, 255, ${opacity})`;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.closePath();
+                        ctx.stroke();
+                        
+                        // slight attraction
+                        particles[i].x -= (particles[i].x - mouse.x) * 0.01;
+                        particles[i].y -= (particles[i].y - mouse.y) * 0.01;
+                    }
+                }
+            }
+        }
+
+        function reDrawParticles() {
+            for (let i in particles) {
+                particles[i].position();
+                particles[i].reDraw();
+            }
+        }
+
+        function loop() {
+            reDrawBackground();
+            reDrawParticles();
+            drawLines();
+            requestAnimationFrame(loop);
+        }
+
+        function initParticles() {
+            for (let i = 0; i < properties.particleCount; i++) {
+                particles.push(new Particle);
+            }
+        }
+        initParticles();
+        loop();
+
+        // GSAP Setup
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if(window.scrollY > 50) {
+                navbar.style.padding = '15px 50px';
+                navbar.style.background = 'rgba(3, 3, 5, 0.9)';
+            } else {
+                navbar.style.padding = '25px 50px';
+                navbar.style.background = 'rgba(3, 3, 5, 0.6)';
+            }
+        });
+
+        // Hero Intro Animation
+        const tl = gsap.timeline();
+        tl.to('.gsap-hero', {
+            y: 0,
+            z: 0,
+            opacity: 1,
+            duration: 1.2,
+            stagger: 0.2,
+            ease: 'power4.out',
+            delay: 0.2
+        });
+
+        // 3D Parallax on Hero Mouse Move
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 50;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 50;
+            gsap.to('.hero h1', { rotationY: xAxis, rotationX: yAxis, duration: 1, ease: 'power1.out' });
+        });
+
+        // Number Counter Animation
+        const statElements = document.querySelectorAll('.stat-number');
+        statElements.forEach(stat => {
+            const target = parseFloat(stat.getAttribute('data-val'));
+            const suffix = stat.getAttribute('data-suffix') || '';
+            
+            ScrollTrigger.create({
+                trigger: stat,
+                start: "top 85%",
+                onEnter: () => {
+                    stat.classList.add('active');
+                    let obj = { val: 0 };
+                    gsap.to(obj, {
+                        val: target,
+                        duration: 2.5,
+                        ease: "power3.out",
+                        onUpdate: function() {
+                            stat.innerHTML = (target % 1 === 0 ? Math.round(obj.val) : obj.val.toFixed(1)) + suffix;
+                            stat.setAttribute('data-val', stat.innerHTML);
+                        }
+                    });
+                },
+                once: true
+            });
+        });
+
+        // Section Titles
+        gsap.utils.toArray('.gsap-title').forEach(title => {
+            gsap.from(title, {
+                scrollTrigger: {
+                    trigger: title,
+                    start: "top 80%"
+                },
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                ease: 'power3.out'
+            });
+        });
+
+        // Cards Staggered Animation
+        gsap.utils.toArray('.gsap-card').forEach((card, i) => {
+            gsap.to(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 85%",
+                },
+                y: 0,
+                opacity: 1,
+                duration: 0.8,
+                delay: (i % 3) * 0.15,
+                ease: 'back.out(1.2)'
+            });
+        });
+
+        // Interactive Stage Intro
+        gsap.from('.gsap-stage', {
+            scrollTrigger: {
+                trigger: '.gsap-stage',
+                start: "top 75%"
+            },
+            scale: 0.8,
+            rotationX: 20,
+            opacity: 0,
+            duration: 1.5,
+            ease: 'elastic.out(1, 0.7)'
+        });
+
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
