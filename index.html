@@ -33,6 +33,59 @@
             background-size: 50px 50px;
         }
 
+        /* CRT Overlay */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 999;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--accent);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 var(--primary);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            4.1% { clip: rect(89px, 9999px, 98px, 0); }
+            10% { clip: rect(62px, 9999px, 42px, 0); }
+            /* ... more keyframes ... */
+            100% { clip: rect(67px, 9999px, 100px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            100% { clip: rect(10px, 9999px, 50px, 0); }
+        }
+
         /* Custom Cursor */
         .cursor {
             width: 20px;
@@ -259,6 +312,7 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
+            will-change: transform;
         }
         .card-glow {
             position: absolute; width: 150px; height: 150px; background: var(--primary); border-radius: 50%; filter: blur(80px); opacity: 0; transition: opacity 0.5s ease; pointer-events: none;
@@ -275,7 +329,9 @@
             font-size: 2.5rem; margin-bottom: 30px;
             background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; border: 1px solid var(--glass-border);
             box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            width: 80px; height: 80px; display: flex; justify-content: center; align-items: center; overflow: hidden;
         }
+        .card-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
         .card h3 { font-size: 1.3rem; margin-bottom: 20px; letter-spacing: 1px; }
         .card p { color: var(--text-muted); line-height: 1.7; font-size: 0.95rem; }
 
@@ -303,6 +359,7 @@
         .ring {
             position: absolute; top: 50%; left: 50%; border: 1px solid rgba(255,255,255,0.1); border-radius: 50%;
             transform-style: preserve-3d;
+            will-change: transform;
         }
         .ring-1 { width: 300px; height: 300px; margin: -150px 0 0 -150px; animation: spin3D-1 10s linear infinite; border-color: rgba(0,240,255,0.3); border-width: 2px;}
         .ring-2 { width: 500px; height: 500px; margin: -250px 0 0 -250px; animation: spin3D-2 15s linear infinite; border-color: rgba(112,0,255,0.3); border-style: dashed; }
@@ -366,7 +423,7 @@
     </nav>
 
     <section class="hero">
-        <h1 class="gsap-hero">Shape the <br><span class="gradient-text">Future of Intelligence</span></h1>
+        <h1 class="gsap-hero glitch" data-text="SHAPE THE FUTURE">Shape the <br><span class="gradient-text">Future of Intelligence</span></h1>
         <p class="gsap-hero">Join the elite network of engineers, researchers, and visionaries building the next generation of artificial intelligence models and autonomous systems.</p>
         <div class="hero-buttons gsap-hero">
             <button class="btn-solid">Begin Training</button>
@@ -397,37 +454,37 @@
         <div class="grid">
             <div class="card gsap-card">
                 <div class="card-glow"></div>
-                <div class="card-icon">🧠</div>
+                <div class="card-icon"><img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=300" alt="Neural Networks"></div>
                 <h3>Deep Learning Foundations</h3>
                 <p>Architect, train, and optimize complex neural networks. Dive deep into backpropagation, attention mechanisms, and multi-modal transformer models.</p>
             </div>
             <div class="card gsap-card">
                 <div class="card-glow"></div>
-                <div class="card-icon">🤖</div>
+                <div class="card-icon"><img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&q=80&w=300" alt="Robotics"></div>
                 <h3>Autonomous Robotics</h3>
                 <p>Bridge the gap between code and physical reality. Learn reinforcement learning, spatial computing, and computer vision for autonomous drone systems.</p>
             </div>
             <div class="card gsap-card">
                 <div class="card-glow"></div>
-                <div class="card-icon">⚡</div>
+                <div class="card-icon"><img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&q=80&w=300" alt="Quantum AI"></div>
                 <h3>Quantum AI</h3>
                 <p>Explore the intersection of quantum computing and machine learning. Develop algorithms optimized for next-generation QPU hardware architectures.</p>
             </div>
             <div class="card gsap-card">
                 <div class="card-glow"></div>
-                <div class="card-icon">👁️</div>
+                <div class="card-icon"><img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=300" alt="Generative Synthesis"></div>
                 <h3>Generative Synthesis</h3>
                 <p>Master advanced GANs, diffusion models, and Large Language Models. Create systems that can generate photorealistic art, functional code, and complex logical text.</p>
             </div>
             <div class="card gsap-card">
                 <div class="card-glow"></div>
-                <div class="card-icon">🛡️</div>
+                <div class="card-icon"><img src="https://images.unsplash.com/photo-1507146426996-ef05306b995a?auto=format&fit=crop&q=80&w=300" alt="AI Ethics"></div>
                 <h3>AI Alignment & Ethics</h3>
                 <p>Develop safe AI systems. Study interpretability, bias mitigation, value learning, and the philosophical frameworks necessary for AGI safety.</p>
             </div>
             <div class="card gsap-card">
                 <div class="card-glow"></div>
-                <div class="card-icon">🔗</div>
+                <div class="card-icon"><img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc48?auto=format&fit=crop&q=80&w=300" alt="Neuromorphic Engineering"></div>
                 <h3>Neuromorphic Engineering</h3>
                 <p>Design brain-inspired computing architectures. Learn spiking neural networks and how to deploy ultra-low power AI on edge devices.</p>
             </div>
@@ -490,15 +547,23 @@
         const cursor = document.querySelector('.cursor');
         const cursorDot = document.querySelector('.cursor-dot');
         
+        // Use GSAP quickSetter for high-performance updates
+        const xSet = gsap.quickSetter(cursor, "x", "px");
+        const ySet = gsap.quickSetter(cursor, "y", "px");
+        const xDotSet = gsap.quickSetter(cursorDot, "x", "px");
+        const yDotSet = gsap.quickSetter(cursorDot, "y", "px");
+
         window.addEventListener('mousemove', (e) => {
-            cursorDot.style.left = e.clientX + 'px';
-            cursorDot.style.top = e.clientY + 'px';
+            xDotSet(e.clientX);
+            yDotSet(e.clientY);
             
-            // Delay for outer circle
-            setTimeout(() => {
-                cursor.style.left = e.clientX + 'px';
-                cursor.style.top = e.clientY + 'px';
-            }, 50);
+            gsap.to(cursor, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.15,
+                ease: "power2.out",
+                overwrite: "auto"
+            });
         });
 
         // Dynamic Neural Network Canvas Background
@@ -563,8 +628,8 @@
 
         function drawLines() {
             let x1, y1, x2, y2, length, opacity;
-            for (let i in particles) {
-                for (let j in particles) {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
                     x1 = particles[i].x;
                     y1 = particles[i].y;
                     x2 = particles[j].x;
@@ -604,7 +669,7 @@
         }
 
         function reDrawParticles() {
-            for (let i in particles) {
+            for (let i = 0; i < particles.length; i++) {
                 particles[i].position();
                 particles[i].reDraw();
             }
@@ -726,6 +791,19 @@
             duration: 1.5,
             ease: 'elastic.out(1, 0.7)'
         });
+
+        // Core Interaction Animation
+        gsap.to('.core', {
+            scale: 1.2,
+            duration: 2,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut"
+        });
+
+        gsap.to('.ring-1', { rotation: 360, duration: 8, repeat: -1, ease: "none" });
+        gsap.to('.ring-2', { rotation: -360, duration: 12, repeat: -1, ease: "none" });
+        gsap.to('.ring-3', { rotation: 360, duration: 20, repeat: -1, ease: "none" });
 
     </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
